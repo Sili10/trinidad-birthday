@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Cumple Trinidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #080912;
+      --bg-2: #10122a;
+      --bg-3: #1f1026;
+      --gold: #ffd27a;
+      --rose: #ff6ea8;
+      --ice: #9dd6ff;
+      --text: #fff9ef;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      color: var(--text);
+      font-family: "Cinzel", serif;
+      background: radial-gradient(circle at 20% 20%, #2c1740 0%, transparent 32%),
+                  radial-gradient(circle at 80% 10%, #1f355f 0%, transparent 30%),
+                  linear-gradient(140deg, var(--bg-1), var(--bg-2) 55%, var(--bg-3));
+    }
+
+    #app {
+      position: fixed;
+      inset: 0;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 45%, rgba(0,0,0,.45));
+      z-index: 6;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: auto;
+      z-index: 8;
+      padding: 18px;
+    }
+
+    .card {
+      text-align: center;
+      max-width: min(92vw, 900px);
+      padding: 2.2rem 1.6rem;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 28px;
+      background: linear-gradient(150deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
+      backdrop-filter: blur(8px);
+      box-shadow: 0 16px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.28);
+      animation: cardIn 1.6s ease both;
+    }
+
+    .ui-panel {
+      margin-top: 1.2rem;
+      display: grid;
+      gap: .85rem;
+      place-items: center;
+      pointer-events: auto;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .65rem;
+      width: 100%;
+    }
+
+    .action-btn {
+      border: 1px solid rgba(255, 255, 255, .35);
+      border-radius: 999px;
+      background: linear-gradient(160deg, rgba(255,255,255,.2), rgba(255,255,255,.08));
+      color: #fff8ef;
+      padding: .62rem 1rem;
+      font-family: "Cinzel", serif;
+      font-size: clamp(.72rem, 1.8vw, .92rem);
+      letter-spacing: .06em;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+      box-shadow: 0 8px 22px rgba(0,0,0,.35);
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      background: linear-gradient(160deg, rgba(255,184,120,.28), rgba(255,110,168,.18));
+      box-shadow: 0 10px 28px rgba(0,0,0,.45);
+    }
+
+    .action-btn:active {
+      transform: translateY(0) scale(.98);
+    }
+
+    .action-btn.music {
+      border-color: rgba(255, 210, 122, .72);
+      color: #ffe8bb;
+    }
+
+    .message-box {
+      min-height: 2.5rem;
+      width: min(92%, 560px);
+      margin: .15rem auto 0;
+      padding: .55rem .8rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.22);
+      background: rgba(13, 10, 25, .42);
+      font-size: clamp(.83rem, 2vw, 1rem);
+      line-height: 1.5;
+      color: #fff7e9;
+      text-wrap: balance;
+      animation: fadeUp 1.2s both;
+    }
+
+    .photo-wrap {
+      width: min(56vw, 250px);
+      aspect-ratio: 3 / 4;
+      margin: .25rem auto .1rem;
+      border-radius: 20px;
+      padding: 5px;
+      background: linear-gradient(130deg, rgba(255, 199, 93, .7), rgba(255, 110, 168, .75), rgba(123,185,255,.78));
+      box-shadow: 0 14px 38px rgba(0,0,0,.45);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 16px;
+      display: block;
+    }
+
+    .photo-wrap.missing img {
+      opacity: 0;
+    }
+
+    .photo-wrap.missing::before {
+      content: "Coloca su foto como \"892E76A6-4DCA-4EFA-9D49-B3554C9AC6B9.jpeg\"";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      text-align: center;
+      font-size: .9rem;
+      letter-spacing: .04em;
+      color: #fff6dc;
+      background: linear-gradient(140deg, rgba(10,11,26,.78), rgba(28,12,34,.72));
+      border-radius: 16px;
+    }
+
+    .photo-wrap::after {
+      content: "Nuestra foto";
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      font-size: .78rem;
+      letter-spacing: .08em;
+      background: rgba(0,0,0,.45);
+      padding: .3rem .55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.25);
+      color: #fff5db;
+    }
+
+    .subtitle {
+      margin: 0 0 .4rem;
+      font-size: clamp(.8rem, 2vw, 1.1rem);
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: var(--ice);
+      opacity: .95;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Great Vibes", cursive;
+      font-weight: 400;
+      line-height: .95;
+      font-size: clamp(2.4rem, 10vw, 7.5rem);
+      color: #fff3d2;
+      text-shadow: 0 0 12px rgba(255, 179, 74, .4), 0 0 28px rgba(255, 110, 168, .35);
+    }
+
+    .wish {
+      margin: 1rem auto 0;
+      font-size: clamp(.95rem, 2.4vw, 1.25rem);
+      max-width: 62ch;
+      line-height: 1.75;
+      color: #fffaee;
+      opacity: .95;
+      letter-spacing: .02em;
+      text-wrap: balance;
+      animation: fadeUp 2.5s .4s both;
+    }
+
+    .hint {
+      position: fixed;
+      right: 16px;
+      top: 16px;
+      z-index: 9;
+      font-size: clamp(.72rem, 1.8vw, .9rem);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.8);
+      text-shadow: 0 2px 12px rgba(0,0,0,.6);
+      animation: pulse 2.6s infinite;
+      background: rgba(7, 7, 20, .42);
+      border: 1px solid rgba(255,255,255,.2);
+      padding: .45rem .7rem;
+      border-radius: 999px;
+    }
+
+    #love-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .love-text {
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(1.2rem, 3.7vw, 2.2rem);
+      color: #fff4dc;
+      text-shadow: 0 0 10px rgba(255, 121, 178, .65), 0 8px 26px rgba(0,0,0,.55);
+      white-space: nowrap;
+      will-change: transform, opacity;
+      animation: floatLove 2.4s ease-out forwards;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(18px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: .95; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: .45; }
+      50% { opacity: .95; }
+    }
+
+    @keyframes floatLove {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.65) rotate(var(--rot)); }
+      12% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.2) rotate(var(--rot)); }
+    }
+
+    @media (max-width: 680px) {
+      .card { border-radius: 20px; padding: 1.6rem 1rem; }
+      .subtitle { letter-spacing: .22em; }
+      .wish { line-height: 1.55; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div class="overlay">
+    <div class="card">
+      <p class="subtitle">Para la mujer más increíble</p>
+      <h1>Trinidad</h1>
+      <p class="wish">
+        Feliz cumpleaños, mi amor. Que cada estrella celebre tu luz,
+        y que este nuevo año te regale aventuras gigantes,
+        sonrisas infinitas y todo el amor que mereces.
+      </p>
+      <div class="photo-wrap">
+        <img id="couple-photo" src="892E76A6-4DCA-4EFA-9D49-B3554C9AC6B9.jpeg" alt="Nuestra foto juntos">
+      </div>
+      <div class="ui-panel">
+        <div class="action-row">
+          <button class="action-btn music" id="music-btn" type="button">Reproduce nuestra canción</button>
+          <button class="action-btn" data-msg="Eres lo más bonito de mi vida">Lo que siento</button>
+          <button class="action-btn" data-msg="Gracias por existir y hacer todo más hermoso">Gracias por ti</button>
+          <button class="action-btn" data-msg="Prometo seguir construyendo recuerdos contigo">Promesa de amor</button>
+        </div>
+        <div class="message-box" id="special-message">Haz click en un botón y mira la magia.</div>
+      </div>
+    </div>
+  </div>
+  <div class="hint">Toca la pantalla para lanzar flores y amor</div>
+  <div id="love-layer"></div>
+  <div class="vignette"></div>
+  <audio id="love-song" src="videoplayback.mp3" preload="auto" loop></audio>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.162.0/build/three.module.js';
+
+    const container = document.getElementById('app');
+    const loveLayer = document.getElementById('love-layer');
+    const hint = document.querySelector('.hint');
+    const musicBtn = document.getElementById('music-btn');
+    const specialMessage = document.getElementById('special-message');
+    const song = document.getElementById('love-song');
+    const actionButtons = Array.from(document.querySelectorAll('.action-btn[data-msg]'));
+    const couplePhoto = document.getElementById('couple-photo');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x080912, 14, 55);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(0, 1.1, 9);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    const ambient = new THREE.AmbientLight(0xfff2da, 0.65);
+    scene.add(ambient);
+
+    const keyLight = new THREE.PointLight(0xff6ea8, 1.6, 34, 2);
+    keyLight.position.set(5, 4, 6);
+    scene.add(keyLight);
+
+    const coolLight = new THREE.PointLight(0x7bb9ff, 1.4, 34, 2);
+    coolLight.position.set(-6, 3, -2);
+    scene.add(coolLight);
+
+    const ringGroup = new THREE.Group();
+    scene.add(ringGroup);
+
+    const torusA = new THREE.Mesh(
+      new THREE.TorusGeometry(3.1, 0.055, 20, 220),
+      new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0x422000, metalness: 0.88, roughness: 0.24 })
+    );
+    torusA.rotation.x = Math.PI * 0.52;
+    ringGroup.add(torusA);
+
+    const torusB = new THREE.Mesh(
+      new THREE.TorusGeometry(2.35, 0.045, 20, 220),
+      new THREE.MeshStandardMaterial({ color: 0x9dd6ff, emissive: 0x0c2144, metalness: 0.82, roughness: 0.24 })
+    );
+    torusB.rotation.x = Math.PI * 0.28;
+    torusB.rotation.y = Math.PI * 0.35;
+    ringGroup.add(torusB);
+
+    const heartShape = new THREE.Shape();
+    heartShape.moveTo(0, 0.85);
+    heartShape.bezierCurveTo(0, 1.35, -0.75, 1.6, -1.15, 0.95);
+    heartShape.bezierCurveTo(-1.7, 0.1, -0.95, -0.8, 0, -1.25);
+    heartShape.bezierCurveTo(0.95, -0.8, 1.7, 0.1, 1.15, 0.95);
+    heartShape.bezierCurveTo(0.75, 1.6, 0, 1.35, 0, 0.85);
+
+    const heartGeo = new THREE.ExtrudeGeometry(heartShape, {
+      depth: 0.45,
+      bevelEnabled: true,
+      bevelSegments: 8,
+      steps: 2,
+      bevelSize: 0.08,
+      bevelThickness: 0.08,
+      curveSegments: 30
+    });
+    heartGeo.center();
+
+    const heart = new THREE.Mesh(
+      heartGeo,
+      new THREE.MeshPhysicalMaterial({
+        color: 0xff6ea8,
+        emissive: 0x4f1025,
+        metalness: 0.2,
+        roughness: 0.12,
+        clearcoat: 1,
+        clearcoatRoughness: 0.08,
+        sheen: 0.8
+      })
+    );
+    heart.scale.set(0.92, 0.92, 0.92);
+    scene.add(heart);
+
+    const sparkleTex = (() => {
+      const size = 128;
+      const cvs = document.createElement('canvas');
+      cvs.width = size;
+      cvs.height = size;
+      const ctx = cvs.getContext('2d');
+      const g = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.3, 'rgba(255,220,190,0.95)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+      return new THREE.CanvasTexture(cvs);
+    })();
+
+    const starCount = 2600;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const i3 = i * 3;
+      const radius = 8 + Math.random() * 26;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      starPositions[i3] = radius * Math.sin(phi) * Math.cos(theta);
+      starPositions[i3 + 1] = radius * Math.cos(phi) * 0.62;
+      starPositions[i3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+    }
+
+    const starsGeo = new THREE.BufferGeometry();
+    starsGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const stars = new THREE.Points(
+      starsGeo,
+      new THREE.PointsMaterial({
+        size: 0.15,
+        map: sparkleTex,
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        color: 0xfff2db
+      })
+    );
+    scene.add(stars);
+
+    const cometCount = 140;
+    const cometPositions = new Float32Array(cometCount * 3);
+    const cometSpeeds = new Float32Array(cometCount);
+    for (let i = 0; i < cometCount; i++) {
+      const i3 = i * 3;
+      cometPositions[i3] = (Math.random() - 0.5) * 30;
+      cometPositions[i3 + 1] = (Math.random() - 0.5) * 18;
+      cometPositions[i3 + 2] = -10 - Math.random() * 35;
+      cometSpeeds[i] = 0.01 + Math.random() * 0.04;
+    }
+
+    const cometGeo = new THREE.BufferGeometry();
+    cometGeo.setAttribute('position', new THREE.BufferAttribute(cometPositions, 3));
+    const comets = new THREE.Points(
+      cometGeo,
+      new THREE.PointsMaterial({
+        size: 0.08,
+        map: sparkleTex,
+        transparent: true,
+        opacity: 0.8,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        color: 0x9ed6ff
+      })
+    );
+    scene.add(comets);
+
+    const flowerPetalGeo = new THREE.SphereGeometry(0.22, 16, 16);
+    const flowerCoreGeo = new THREE.SphereGeometry(0.11, 14, 14);
+    const flowerStemGeo = new THREE.CylinderGeometry(0.03, 0.04, 0.85, 10);
+    const activeFlowers = [];
+
+    const flowerPalette = [0xff6ea8, 0xff8b5d, 0xffc84d, 0xff89c8, 0xb7a0ff, 0xff4d91];
+    const loveMessages = [
+      'Te amo, Trinidad',
+      'Eres mi universo',
+      'Mi corazón es tuyo',
+      'Contigo todo brilla',
+      'Feliz cumpleaños, amor',
+      'Mi vida favorita eres tú',
+      'Siempre tú, mi Trinidad',
+      'Eres mi aventura épica'
+    ];
+
+    function pointerToWorld(clientX, clientY, zPlane = 0) {
+      const pointerNdc = new THREE.Vector3(
+        (clientX / window.innerWidth) * 2 - 1,
+        -(clientY / window.innerHeight) * 2 + 1,
+        0.5
+      );
+      pointerNdc.unproject(camera);
+      const direction = pointerNdc.sub(camera.position).normalize();
+      const distance = (zPlane - camera.position.z) / direction.z;
+      return camera.position.clone().add(direction.multiplyScalar(distance));
+    }
+
+    function createFlower(color) {
+      const flower = new THREE.Group();
+
+      const petalMat = new THREE.MeshStandardMaterial({
+        color,
+        emissive: 0x3a0c2d,
+        metalness: 0.15,
+        roughness: 0.35,
+        transparent: true,
+        opacity: 0.96
+      });
+      const coreMat = new THREE.MeshStandardMaterial({
+        color: 0xffe6a5,
+        emissive: 0x5a4300,
+        metalness: 0.1,
+        roughness: 0.5,
+        transparent: true,
+        opacity: 0.96
+      });
+      const stemMat = new THREE.MeshStandardMaterial({
+        color: 0x6ddf8f,
+        emissive: 0x113a1f,
+        metalness: 0.05,
+        roughness: 0.7,
+        transparent: true,
+        opacity: 0.92
+      });
+
+      const petals = 8;
+      for (let i = 0; i < petals; i++) {
+        const a = (i / petals) * Math.PI * 2;
+        const petal = new THREE.Mesh(flowerPetalGeo, petalMat);
+        petal.position.set(Math.cos(a) * 0.23, Math.sin(a) * 0.23, 0);
+        petal.scale.set(0.62, 1.2, 0.45);
+        petal.rotation.z = a;
+        flower.add(petal);
+      }
+
+      const core = new THREE.Mesh(flowerCoreGeo, coreMat);
+      flower.add(core);
+
+      const stem = new THREE.Mesh(flowerStemGeo, stemMat);
+      stem.position.y = -0.56;
+      flower.add(stem);
+
+      flower.userData.materials = [petalMat, coreMat, stemMat];
+      return flower;
+    }
+
+    function spawnLoveText(clientX, clientY) {
+      const el = document.createElement('div');
+      el.className = 'love-text';
+      el.textContent = loveMessages[Math.floor(Math.random() * loveMessages.length)];
+      el.style.left = `${clientX}px`;
+      el.style.top = `${clientY}px`;
+      el.style.setProperty('--x', `${(Math.random() - 0.5) * 180}px`);
+      el.style.setProperty('--y', `${-130 - Math.random() * 120}px`);
+      el.style.setProperty('--rot', `${(Math.random() - 0.5) * 18}deg`);
+      loveLayer.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    function triggerButtonMagic(button, message) {
+      const rect = button.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      specialMessage.textContent = message;
+      spawnFlowerBurst(x, y);
+      spawnLoveText(x + (Math.random() - 0.5) * 40, y - 14);
+    }
+
+    function spawnFlowerBurst(clientX, clientY) {
+      const origin = pointerToWorld(clientX, clientY, 0.2);
+      const burstCount = 4 + Math.floor(Math.random() * 4);
+
+      for (let i = 0; i < burstCount; i++) {
+        const flower = createFlower(flowerPalette[Math.floor(Math.random() * flowerPalette.length)]);
+        const launch = (i / burstCount) * Math.PI * 2 + Math.random() * 0.55;
+        flower.position.copy(origin);
+        flower.position.x += Math.cos(launch) * 0.28;
+        flower.position.y += Math.sin(launch) * 0.18;
+        flower.rotation.set(Math.random() * 0.8, Math.random() * Math.PI * 2, Math.random() * 0.8);
+        flower.scale.setScalar(0.16 + Math.random() * 0.09);
+        scene.add(flower);
+
+        activeFlowers.push({
+          mesh: flower,
+          materials: flower.userData.materials,
+          velocity: new THREE.Vector3(
+            (Math.random() - 0.5) * 1.5,
+            1.45 + Math.random() * 1.05,
+            (Math.random() - 0.5) * 1.1
+          ),
+          spin: (Math.random() - 0.5) * 3.1,
+          age: 0,
+          life: 2.4 + Math.random() * 1.1
+        });
+      }
+
+      spawnLoveText(clientX, clientY);
+      if (hint) {
+        hint.style.transition = 'opacity .55s ease';
+        hint.style.opacity = '0';
+      }
+    }
+
+    const pointer = { x: 0, y: 0 };
+    window.addEventListener('pointermove', (event) => {
+      pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = (event.clientY / window.innerHeight) * 2 - 1;
+    });
+
+    let lastBurst = 0;
+    window.addEventListener('pointerdown', (event) => {
+      const now = performance.now();
+      if (now - lastBurst < 120) return;
+      lastBurst = now;
+      spawnFlowerBurst(event.clientX, event.clientY);
+    }, { passive: true });
+
+    if (musicBtn && song) {
+      musicBtn.addEventListener('click', async () => {
+        try {
+          if (song.paused) {
+            await song.play();
+            musicBtn.textContent = 'Pausar nuestra canción';
+            specialMessage.textContent = 'Reproduciendo nuestra canción, mi amor.';
+          } else {
+            song.pause();
+            musicBtn.textContent = 'Reproduce nuestra canción';
+            specialMessage.textContent = 'La canción queda en pausa, pero mi amor no.';
+          }
+          triggerButtonMagic(musicBtn, specialMessage.textContent);
+        } catch {
+          specialMessage.textContent = 'No encontré la música todavía. Revisa el archivo "videoplayback.mp3".';
+        }
+      });
+    }
+
+    for (const button of actionButtons) {
+      button.addEventListener('click', () => {
+        const message = button.dataset.msg || 'Eres increíble, Trinidad.';
+        triggerButtonMagic(button, message);
+      });
+    }
+
+    if (couplePhoto) {
+      couplePhoto.addEventListener('error', () => {
+        const wrap = couplePhoto.closest('.photo-wrap');
+        if (wrap) wrap.classList.add('missing');
+      });
+    }
+
+    const clock = new THREE.Clock();
+    let elapsed = 0;
+
+    function animate() {
+      const delta = Math.min(clock.getDelta(), 0.033);
+      elapsed += delta;
+      const t = elapsed;
+
+      stars.rotation.y = t * 0.018;
+      stars.rotation.x = Math.sin(t * 0.07) * 0.05;
+
+      ringGroup.rotation.y = t * 0.25;
+      ringGroup.rotation.z = Math.sin(t * 0.5) * 0.12;
+
+      heart.rotation.y += 0.006;
+      heart.rotation.x = Math.sin(t * 1.4) * 0.12;
+      heart.position.y = Math.sin(t * 1.5) * 0.18;
+
+      keyLight.position.x = 5 + Math.cos(t * 1.6) * 1.8;
+      keyLight.position.y = 4 + Math.sin(t * 1.2) * 1.2;
+
+      coolLight.position.x = -6 + Math.sin(t * 1.3) * 2.2;
+      coolLight.position.z = -2 + Math.cos(t * 1.1) * 2.4;
+
+      const cPos = cometGeo.attributes.position.array;
+      for (let i = 0; i < cometCount; i++) {
+        const i3 = i * 3;
+        cPos[i3 + 2] += cometSpeeds[i];
+        cPos[i3] += cometSpeeds[i] * 0.18;
+        if (cPos[i3 + 2] > 15) {
+          cPos[i3 + 2] = -35;
+          cPos[i3] = (Math.random() - 0.5) * 30;
+          cPos[i3 + 1] = (Math.random() - 0.5) * 18;
+        }
+      }
+      cometGeo.attributes.position.needsUpdate = true;
+
+      for (let i = activeFlowers.length - 1; i >= 0; i--) {
+        const flower = activeFlowers[i];
+        flower.age += delta;
+        const p = flower.age / flower.life;
+
+        flower.velocity.y -= 1.1 * delta;
+        flower.mesh.position.addScaledVector(flower.velocity, delta);
+        flower.mesh.rotation.y += flower.spin * delta;
+        flower.mesh.rotation.x += 0.9 * delta;
+
+        const intro = THREE.MathUtils.smoothstep(p, 0, 0.2);
+        const outro = 1 - THREE.MathUtils.smoothstep(p, 0.55, 1);
+        const scale = Math.max(0.001, (0.2 + intro) * outro * 1.2);
+        flower.mesh.scale.setScalar(scale);
+
+        const opacity = Math.max(0, 1 - p);
+        for (const material of flower.materials) {
+          material.opacity = opacity;
+        }
+
+        if (p >= 1) {
+          scene.remove(flower.mesh);
+          for (const material of flower.materials) material.dispose();
+          activeFlowers.splice(i, 1);
+        }
+      }
+
+      const targetX = pointer.x * 1.8;
+      const targetY = pointer.y * 0.9;
+      camera.position.x += (targetX - camera.position.x) * 0.045;
+      camera.position.y += ((1.2 - targetY) - camera.position.y) * 0.045;
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+  </script>
+</body>
+</html>
